@@ -48,14 +48,14 @@ class LocalReaderController(context: Context, private val story: String, private
     private fun evaluate(js: String) { web?.takeIf { !disposed }?.post { if (!disposed) web?.evaluateJavascript(js, null) } }
     @JavascriptInterface fun config(): String {
         val saved = names.appearance()
-        val settings = preferences
-        val defaultPage = settings.background == ReaderSettings().background
-        if (!saved.has("background")) saved.put("background", if (defaultPage) "#1b1b1b" else settings.background)
-        if (!saved.has("foreground")) saved.put("foreground", if (defaultPage) "#d4d4d4" else settings.foreground)
+        val settings = preferences.withPageColors(saved)
+        saved.put("background", settings.background).put("foreground", settings.foreground)
         if (!saved.has("size")) saved.put("size", settings.textSize)
         if (!saved.has("line")) saved.put("line", settings.lineHeight)
         if (!saved.has("font")) saved.put("font", if (settings.font.name == "MONO") "monospace" else "Helvetica")
-        return JSONObject().put("title", title).put("appearance", saved).put("original", !settings.translationEnabled).toString()
+        return JSONObject().put("title", title).put("appearance", saved)
+            .put("controls", ReaderPalette(settings).webControls())
+            .put("original", !settings.translationEnabled).toString()
     }
     @JavascriptInterface fun names(): String = JSONObject().put("global", names.global(preferences.globalNames)).put("story", names.story(story)).toString()
     @JavascriptInterface fun render(text: String, original: Boolean): String {

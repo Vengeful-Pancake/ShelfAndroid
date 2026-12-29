@@ -40,7 +40,19 @@ body.stv-local{margin:0;background:var(--stv-bg,#1b1b1b);color:var(--stv-fg,#ddd
 
 /* EPUB controls share the full-screen WebView with the page. Keep them clear of
    the native bars without changing the separate web article reader. */
-#pane ~ .stv-ui, #pane ~ #stv-toast { --panel-bottom: calc(var(--pad-bottom) - 8px) }
+#pane ~ .stv-ui, #pane ~ #stv-toast {
+  --panel-bottom: calc(var(--pad-bottom) - 8px);
+  --stv-accent: var(--book-accent);
+  color-scheme: var(--book-scheme);
+  background: var(--stv-bg);
+  color: var(--book-ink) !important;
+  border-color: var(--book-line);
+}
+#pane ~ :is(#stv-name, #stv-word) .stv-head,
+#pane ~ :is(#stv-name, #stv-word) :is(input, textarea, select, button) {
+  background: var(--book-raised); color: var(--book-ink); border-color: var(--book-line);
+}
+#pane ~ #stv-name .stv-tabs .active { color: var(--book-accent); border-color: var(--book-accent) }
 .shelf-bars-hidden #pane ~ .stv-ui, .shelf-bars-hidden #pane ~ #stv-toast { --panel-bottom: var(--panel-safe-bottom) }
 #pane ~ :is(#stv-tools, #stv-speech) {
   top: auto; left: 0; right: 0; bottom: var(--panel-bottom);
@@ -51,30 +63,28 @@ body.stv-local{margin:0;background:var(--stv-bg,#1b1b1b);color:var(--stv-fg,#ddd
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 16px 12px;
-  background: #f3f3f3;
   border: 0;
   border-radius: 14px 14px 0 0;
-  color: #252629 !important;
   font-size: 14px !important;
 }
 #pane ~ :is(#stv-tools, #stv-speech) .stv-head {
   position: sticky; top: 0; z-index: 1;
-  background: #f3f3f3; color: #252629; padding: 4px 0; cursor: auto;
+  background: var(--stv-bg); color: var(--book-ink); padding: 4px 0; cursor: auto;
 }
 #pane ~ :is(#stv-tools, #stv-speech) .stv-head b { font-size: 15px; font-weight: 600 }
 #pane ~ :is(#stv-tools, #stv-speech) :is(button, input, select) {
   min-height: 36px; border: 0; border-radius: 8px;
-  background: white; color: #252629; font-size: 14px;
+  background: var(--book-raised); color: var(--book-ink); font-size: 14px;
 }
 #pane ~ :is(#stv-tools, #stv-speech) button { min-width: 36px }
-#pane ~ :is(#stv-tools, #stv-speech) button:active { background: #d0d1d4 }
+#pane ~ :is(#stv-tools, #stv-speech) button:active { background: var(--book-line) }
 #pane ~ #stv-tools .stv-swatches { gap: 6px; margin: 6px 0 }
 #pane ~ #stv-tools .stv-swatches button {
   min-width: 0; min-height: 0; height: auto; max-width: 36px; width: 100%; justify-self: center; aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid #0002;
+  border: 1px solid var(--book-line);
 }
 #pane ~ #stv-tools #stv-bg-swatches button { font-size: 0 }
-#pane ~ #stv-tools .stv-swatches button[aria-pressed=true] { outline: 2px solid #252629; outline-offset: 1px }
+#pane ~ #stv-tools .stv-swatches button[aria-pressed=true] { outline: 2px solid var(--book-ink); outline-offset: 1px }
 #pane ~ #stv-tools input[type=color] { width: 42px; height: 30px; min-height: 30px }
 #pane ~ #stv-tools input[type=checkbox] { width: 20px; min-height: 20px }
 #pane ~ #stv-tools :is(.stv-control, .stv-align, .stv-foot) { gap: 5px; margin: 8px 0 0 }
@@ -86,12 +96,16 @@ body.stv-local{margin:0;background:var(--stv-bg,#1b1b1b);color:var(--stv-fg,#ddd
 #pane ~ #stv-tools [data-align]:not([data-align=justify]) i:nth-child(even) { width: 12px }
 #pane ~ #stv-tools [data-align=left] i:nth-child(even) { margin-right: 6px }
 #pane ~ #stv-tools [data-align=right] i:nth-child(even) { margin-left: 6px }
-#pane ~ #stv-tools .stv-align button[aria-pressed=true] { background: #343639; color: white }
+#pane ~ #stv-tools .stv-align button[aria-pressed=true] { background: var(--book-ink); color: var(--stv-bg) }
 #pane ~ #stv-tools .stv-foot { flex-wrap: wrap }
 #pane ~ #stv-tools .stv-foot button { flex: 1 0 auto; font-weight: 500 }
 #pane ~ #stv-tools .stv-control { flex-wrap: wrap }
-#pane ~ #stv-speech #stv-sentences { background: #252629; height: min(20vh, 170px) }
-#pane ~ #stv-speech #stv-speech-status { font-size: 12px; color: #55585d }
+#pane ~ #stv-speech #stv-sentences { background: var(--book-raised); border-color: var(--book-line); height: min(20vh, 170px) }
+#pane ~ #stv-speech #stv-sentences li { color: var(--book-ink) }
+#pane ~ #stv-speech #stv-sentences li small { background: var(--stv-bg); color: var(--book-muted) }
+#pane ~ #stv-speech #stv-sentences li.active { background: var(--stv-bg); color: var(--book-accent); border-color: currentColor }
+#pane ~ #stv-speech #stv-sentences li.active small { background: var(--book-accent); color: var(--stv-bg) }
+#pane ~ #stv-speech #stv-speech-status { font-size: 12px; color: var(--book-muted) }
 #pane ~ #stv-speech #stv-voices { max-width: 70% }
 #pane ~ #stv-name { bottom: var(--panel-bottom) }
 #pane ~ #stv-toast { bottom: calc(var(--panel-bottom) + 8px); max-width: 90%; width: max-content }

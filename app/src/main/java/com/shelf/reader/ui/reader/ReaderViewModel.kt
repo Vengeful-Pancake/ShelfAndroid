@@ -681,6 +681,16 @@ class ReaderViewModel(app: Application, private val savedState: SavedStateHandle
 
     // ---------------------------------------------------------------- settings
 
+    // Both colour pickers inside a book edit the same saved appearance.
+    fun updatePageColors(background: String, foreground: String) = viewModelScope.launch(Dispatchers.IO) {
+        val names = NameStore.get(getApplication())
+        try {
+            names.savePageColors(background, foreground)
+        } catch (_: java.io.IOException) {
+            _events.value = ReaderEvent.Toast("Could not save reading colours")
+        }
+    }
+
     fun updateSettings(transform: (ReaderSettings) -> ReaderSettings) = viewModelScope.launch {
         repository.settings.update(transform)
     }

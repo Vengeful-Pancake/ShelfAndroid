@@ -44,8 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -60,14 +60,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shelf.reader.R
 import com.shelf.reader.BuildConfig
 import com.shelf.reader.ShelfApp
-import com.shelf.reader.ui.theme.ShelfColors
+import com.shelf.reader.translation.NameStore
 import java.io.ByteArrayInputStream
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 
-@OptIn(ExperimentalLayoutApi::class)
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun ReaderScreen(
     bookId: String,
@@ -75,6 +73,25 @@ fun ReaderScreen(
     viewModel: ReaderViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val names = remember(context) { NameStore.get(context) }
+    val revision by names.revision.collectAsStateWithLifecycle()
+    val settings = remember(state.settings, revision) { state.settings.withPageColors(names.appearance()) }
+    val colors = remember(settings.background, settings.foreground) { ReaderPalette(settings).colorScheme() }
+    MaterialTheme(colorScheme = colors) {
+        ReaderContent(bookId, onBack, viewModel, state.copy(settings = settings))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ReaderContent(
+    bookId: String,
+    onBack: () -> Unit,
+    viewModel: ReaderViewModel,
+    state: ReaderUiState,
+) {
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val annotations by viewModel.annotations.collectAsStateWithLifecycle()
     val event by viewModel.events.collectAsStateWithLifecycle()
@@ -130,8 +147,8 @@ fun ReaderScreen(
 
     // Hide the system bars along with our own, so the page gets the whole screen.
     val window = (view.context as? android.app.Activity)?.window
-    val pageColor = Color(android.graphics.Color.parseColor(state.settings.background))
-    val darkSystemIcons = state.barsVisible || pageColor.luminance() > .179f
+    val pageColor = MaterialTheme.colorScheme.surface
+    val darkSystemIcons = pageColor.luminance() > .179f
     DisposableEffect(state.barsVisible, state.settings.fullscreen, darkSystemIcons, window) {
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
         controller?.systemBarsBehavior =
@@ -189,7 +206,7 @@ fun ReaderScreen(
 
     BackHandler(enabled = sheet != null) { sheet = null }
 
-    val textColor = Color(android.graphics.Color.parseColor(state.settings.foreground))
+    val textColor = MaterialTheme.colorScheme.onSurface
     val localController = remember(bookId) { LocalReaderController(view.context, bookId, state.bookTitle) }
     LaunchedEffect(state.bookTitle) { localController.updateTitle(state.bookTitle) }
     DisposableEffect(localController) { onDispose { localController.close() } }
@@ -549,6 +566,7 @@ fun ReaderScreen(
             settings = state.settings,
             onDismiss = { sheet = null },
             onChange = viewModel::updateSettings,
+            onPageColors = viewModel::updatePageColors,
         )
         null -> Unit
     }
@@ -568,17 +586,17 @@ fun ReaderScreen(
         val movingForward = direction > 0
         AlertDialog(
             onDismissRequest = { pendingSwipeDirection = null },
-            containerColor = ShelfColors.Panel,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = {
                 Text(
                     if (movingForward) "Go to the next section?" else "Go to the previous section?",
-                    color = ShelfColors.Text,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             },
             text = {
                 Text(
                     "Confirm this swipe to avoid changing sections by accident.",
-                    color = ShelfColors.Muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             confirmButton = {
@@ -586,12 +604,12 @@ fun ReaderScreen(
                     pendingSwipeDirection = null
                     if (movingForward) viewModel.next() else viewModel.previous()
                 }) {
-                    Text(if (movingForward) "Next section" else "Previous section", color = ShelfColors.Rose)
+                    Text(if (movingForward) "Next section" else "Previous section", color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingSwipeDirection = null }) {
-                    Text("Stay here", color = ShelfColors.Muted)
+                    Text("Stay here", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
         )

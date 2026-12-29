@@ -80,6 +80,10 @@ class NameStore private constructor(context: Context) {
         value.optJSONObject("appearance")?.let { validateAppearance(it) }
         commit(JSONObject(value.toString()))
     }
+    @Synchronized fun savePageColors(background: String, foreground: String) {
+        saveAppearance(appearance().put("background", background).put("foreground", foreground))
+    }
+
     @Synchronized fun saveAppearance(value: JSONObject) {
         validateAppearance(value)
         commit(JSONObject(root.toString()).put("appearance", value))

@@ -51,7 +51,6 @@ import com.shelf.reader.data.AnnotationEntity
 import com.shelf.reader.data.BookmarkEntity
 import com.shelf.reader.epub.TocEntry
 import com.shelf.reader.ui.ShelfGhostButton
-import com.shelf.reader.ui.theme.ShelfColors
 import java.text.DateFormat
 import java.util.Date
 
@@ -82,14 +81,14 @@ fun ContentsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SheetHeader("Contents", onDismiss)
 
         if (loading) {
             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = ShelfColors.Rose)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         } else if (error != null) {
             EmptySheetNote(error)
@@ -122,14 +121,14 @@ fun ContentsSheet(
                                     .width(3.dp)
                                     .height(18.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(ShelfColors.Rose)
+                                    .background(MaterialTheme.colorScheme.primary)
                             )
                             Spacer(Modifier.width(10.dp))
                         }
                         Text(
                             entry.label,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = if (current) ShelfColors.Rose else ShelfColors.Text,
+                            color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -154,8 +153,8 @@ fun BookmarksSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SheetHeader("Bookmarks", onDismiss)
 
@@ -172,7 +171,7 @@ fun BookmarksSheet(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ShelfColors.Raised)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onOpen(mark) }
                             .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -181,7 +180,7 @@ fun BookmarksSheet(
                             Text(
                                 mark.title.ifBlank { "Section ${mark.chapter + 1}" },
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = ShelfColors.Text,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -190,14 +189,14 @@ fun BookmarksSheet(
                                 "${(mark.offset * 100).toInt()}% in · " +
                                     DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(mark.at)),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = ShelfColors.Muted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         IconButton(onClick = { onDelete(mark.id) }) {
                             Icon(
                                 Icons.Outlined.Close,
                                 contentDescription = "Remove bookmark",
-                                tint = ShelfColors.Muted,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -222,8 +221,8 @@ fun SearchSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         val focus = remember { FocusRequester() }
         LaunchedEffect(focus) { focus.requestFocus() }
@@ -235,17 +234,17 @@ fun SearchSheet(
             placeholder = { Text("Enter at least two characters") },
             singleLine = true,
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = ShelfColors.Raised,
-                unfocusedContainerColor = ShelfColors.Raised,
-                focusedIndicatorColor = ShelfColors.Rose,
-                unfocusedIndicatorColor = ShelfColors.Hair,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
             ),
         )
         when {
             searching -> Box(
                 Modifier.fillMaxWidth().height(160.dp),
                 contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator(color = ShelfColors.Rose) }
+            ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
 
             query.trim().length < 2 -> EmptySheetNote("Searches every section in the open EPUB.")
             results.isEmpty() -> EmptySheetNote("No matches in this book.")
@@ -259,14 +258,14 @@ fun SearchSheet(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ShelfColors.Raised)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onOpen(result) }
                             .padding(14.dp)
                     ) {
                         Text(
                             result.chapterTitle,
                             style = MaterialTheme.typography.labelLarge,
-                            color = ShelfColors.Rose,
+                            color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -274,7 +273,7 @@ fun SearchSheet(
                         Text(
                             result.snippet,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ShelfColors.Text,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 4,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -299,8 +298,8 @@ fun AnnotationsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SheetHeader("Highlights & notes", onDismiss)
         ShelfGhostButton(
@@ -323,7 +322,7 @@ fun AnnotationsSheet(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ShelfColors.Raised)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onOpen(mark) }
                             .padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -332,13 +331,13 @@ fun AnnotationsSheet(
                             Text(
                                 mark.chapterTitle.ifBlank { "Section ${mark.chapter + 1}" },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = ShelfColors.Rose,
+                                color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                             )
                             Text(
                                 "“${mark.quote}”",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = ShelfColors.Text,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -347,14 +346,14 @@ fun AnnotationsSheet(
                                 Text(
                                     mark.note,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = ShelfColors.Muted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
                         IconButton(onClick = { onDelete(mark.id) }) {
-                            Icon(Icons.Outlined.Close, "Delete highlight", tint = ShelfColors.Muted)
+                            Icon(Icons.Outlined.Close, "Delete highlight", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -373,13 +372,13 @@ fun AddAnnotationDialog(
     var note by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = ShelfColors.Panel,
-        title = { Text("Save highlight", color = ShelfColors.Text) },
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text("Save highlight", color = MaterialTheme.colorScheme.onSurface) },
         text = {
             Column {
                 Text(
                     "“$quote”",
-                    color = ShelfColors.Muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 5,
                     overflow = TextOverflow.Ellipsis,
@@ -393,19 +392,19 @@ fun AddAnnotationDialog(
                     minLines = 2,
                     maxLines = 5,
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShelfColors.Raised,
-                        unfocusedContainerColor = ShelfColors.Raised,
-                        focusedIndicatorColor = ShelfColors.Rose,
-                        unfocusedIndicatorColor = ShelfColors.Hair,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
                     ),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(note) }) { Text("Save", color = ShelfColors.Rose) }
+            TextButton(onClick = { onSave(note) }) { Text("Save", color = MaterialTheme.colorScheme.primary) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = ShelfColors.Muted) }
+            TextButton(onClick = onDismiss) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
     )
 }
@@ -423,8 +422,8 @@ fun VoicesSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SheetHeader("Voice Selection", onDismiss)
 
@@ -450,14 +449,14 @@ fun VoicesSheet(
                                     .width(3.dp)
                                     .height(18.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(ShelfColors.Rose)
+                                    .background(MaterialTheme.colorScheme.primary)
                             )
                             Spacer(Modifier.width(10.dp))
                         }
                         Text(
                             voice,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = if (current) ShelfColors.Rose else ShelfColors.Text,
+                            color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
                         )
                     }
@@ -478,11 +477,11 @@ internal fun SheetHeader(title: String, onClose: () -> Unit) {
         Text(
             title,
             style = MaterialTheme.typography.titleMedium,
-            color = ShelfColors.Text,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onClose) {
-            Icon(Icons.Outlined.Close, contentDescription = "Close", tint = ShelfColors.Muted)
+            Icon(Icons.Outlined.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -492,7 +491,7 @@ private fun EmptySheetNote(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = ShelfColors.Muted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()

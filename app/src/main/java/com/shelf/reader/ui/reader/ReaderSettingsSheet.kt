@@ -3,6 +3,7 @@ package com.shelf.reader.ui.reader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,6 @@ import com.shelf.reader.data.ReaderSettings
 import com.shelf.reader.ui.ShelfButton
 import com.shelf.reader.ui.ShelfGhostButton
 import com.shelf.reader.ui.library.GridDensity
-import com.shelf.reader.ui.theme.ShelfColors
 import kotlinx.coroutines.delay
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -66,6 +66,9 @@ fun ReaderSettingsSheet(
     settings: ReaderSettings,
     onDismiss: () -> Unit,
     onChange: ((ReaderSettings) -> ReaderSettings) -> Unit,
+    onPageColors: (String, String) -> Unit = { background, foreground ->
+        onChange { it.copy(background = background, foreground = foreground) }
+    },
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -87,8 +90,8 @@ fun ReaderSettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = ShelfColors.Panel,
-        contentColor = ShelfColors.Text,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         SheetHeader("Reading", onDismiss)
 
@@ -101,7 +104,7 @@ fun ReaderSettingsSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Chinese → Vietnamese (QT)", Modifier.weight(1f), color = ShelfColors.Text)
+                Text("Chinese → Vietnamese (QT)", Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                 Switch(checked = settings.translationEnabled, onCheckedChange = { enabled ->
                     onChange { it.copy(translationEnabled = enabled) }
                 })
@@ -111,16 +114,13 @@ fun ReaderSettingsSheet(
                     colors = ReaderSettings.PAGE_COLORS,
                     selected = settings.background,
                 ) { picked ->
-                    onChange { current ->
-                        // Keep text readable when the page flips between light and dark.
-                        val dark = ReaderSettings.isDark(picked)
-                        val foreground = when {
-                            dark && ReaderSettings.isDark(current.foreground) -> "#D8D4CC"
-                            !dark && !ReaderSettings.isDark(current.foreground) -> "#1F1F1F"
-                            else -> current.foreground
-                        }
-                        current.copy(background = picked, foreground = foreground)
+                    val dark = ReaderSettings.isDark(picked)
+                    val foreground = when {
+                        dark && ReaderSettings.isDark(settings.foreground) -> "#D8D4CC"
+                        !dark && !ReaderSettings.isDark(settings.foreground) -> "#1F1F1F"
+                        else -> settings.foreground
                     }
+                    onPageColors(picked, foreground)
                 }
             }
 
@@ -128,7 +128,7 @@ fun ReaderSettingsSheet(
                 SwatchRow(
                     colors = ReaderSettings.TEXT_COLORS,
                     selected = settings.foreground,
-                ) { picked -> onChange { it.copy(foreground = picked) } }
+                ) { picked -> onPageColors(settings.background, picked) }
             }
 
             SettingRow("Typeface") {
@@ -168,9 +168,9 @@ fun ReaderSettingsSheet(
                     valueRange = 8f..48f,
                     steps = 7,
                     colors = SliderDefaults.colors(
-                        thumbColor = ShelfColors.Rose,
-                        activeTrackColor = ShelfColors.Rose,
-                        inactiveTrackColor = ShelfColors.Hair,
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.outline,
                     ),
                 )
             }
@@ -241,7 +241,7 @@ fun ReaderSettingsSheet(
             Text(
                 "Library Appearance",
                 style = MaterialTheme.typography.titleSmall,
-                color = ShelfColors.Rose,
+                color = MaterialTheme.colorScheme.primary,
             )
 
             ToggleRow(
@@ -293,7 +293,7 @@ fun ReaderSettingsSheet(
                 Text(
                     "Rules can be linked from a .txt file (old=new per line) or edited below.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = ShelfColors.Muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(10.dp))
 
@@ -302,27 +302,27 @@ fun ReaderSettingsSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(8.dp))
-                            .background(ShelfColors.Raised)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             Icons.AutoMirrored.Outlined.InsertDriveFile,
                             contentDescription = null,
-                            tint = ShelfColors.Rose,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             fileName(context, settings.wordReplacementsUri),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ShelfColors.Text,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         IconButton(onClick = { onChange { it.copy(wordReplacementsUri = null) } }) {
-                            Icon(Icons.Outlined.Close, null, tint = ShelfColors.Muted)
+                            Icon(Icons.Outlined.Close, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -338,7 +338,7 @@ fun ReaderSettingsSheet(
                 Text(
                     "Quick edits (internal rules):",
                     style = MaterialTheme.typography.labelSmall,
-                    color = ShelfColors.Muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(6.dp))
 
@@ -361,12 +361,12 @@ fun ReaderSettingsSheet(
                     maxLines = 10,
                     placeholder = { Text("e.g. abc=def") },
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = ShelfColors.Raised,
-                        unfocusedContainerColor = ShelfColors.Raised,
-                        focusedIndicatorColor = ShelfColors.Rose,
-                        unfocusedIndicatorColor = ShelfColors.Hair,
-                        focusedTextColor = ShelfColors.Text,
-                        unfocusedTextColor = ShelfColors.Text,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     )
                 )
             }
@@ -391,7 +391,7 @@ private fun SettingRow(label: String, content: @Composable () -> Unit) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = ShelfColors.Muted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
         content()
@@ -404,7 +404,10 @@ private fun SwatchRow(
     selected: String,
     onPick: (String) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         colors.forEach { hex ->
             val color = Color(android.graphics.Color.parseColor(hex))
             Box(
@@ -414,7 +417,7 @@ private fun SwatchRow(
                     .background(color)
                     .border(
                         width = if (hex.equals(selected, true)) 2.dp else 1.dp,
-                        color = if (hex.equals(selected, true)) ShelfColors.Rose else ShelfColors.Hair,
+                        color = if (hex.equals(selected, true)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         shape = CircleShape,
                     )
                     .clickable { onPick(hex) },
@@ -438,13 +441,13 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (selected) ShelfColors.OnAccent else ShelfColors.Muted,
+        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .clip(RoundedCornerShape(7.dp))
-            .background(if (selected) ShelfColors.Rose else ShelfColors.Raised)
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 1.dp,
-                if (selected) ShelfColors.Rose else ShelfColors.Hair,
+                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 RoundedCornerShape(7.dp),
             )
             .clickable(onClick = onClick)
@@ -463,14 +466,14 @@ private fun Stepper(
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = ShelfColors.Muted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         StepButton("−", onDecrease)
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            color = ShelfColors.Text,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.width(64.dp).padding(horizontal = 8.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
@@ -484,15 +487,15 @@ private fun StepButton(symbol: String, onClick: () -> Unit) {
         Modifier
             .size(38.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(ShelfColors.Raised)
-            .border(1.dp, ShelfColors.Hair, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             symbol,
             style = MaterialTheme.typography.titleMedium,
-            color = ShelfColors.Text,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -510,19 +513,19 @@ private fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = ShelfColors.Text)
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
-            Text(help, style = MaterialTheme.typography.bodySmall, color = ShelfColors.Muted)
+            Text(help, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
         Switch(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = ShelfColors.OnAccent,
-                checkedTrackColor = ShelfColors.Rose,
-                uncheckedTrackColor = ShelfColors.Raised,
-                uncheckedBorderColor = ShelfColors.Hair,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline,
             ),
         )
     }

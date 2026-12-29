@@ -23,23 +23,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlin.math.roundToInt
 
 internal val ReaderHeaderHeight = 72.dp
 internal val ReaderFooterHeight = 80.dp
-private val BarColor = Color(0xFDE5E5E5)
-private val Ink = Color(0xFF252629)
-private val Secondary = Color(0xFF55585D)
 
 @Composable
 internal fun ReaderTopBar(
@@ -53,7 +49,8 @@ internal fun ReaderTopBar(
     onHighlight: () -> Unit,
     onPreferences: () -> Unit,
 ) {
-    Surface(color = BarColor, contentColor = Ink, shadowElevation = 3.dp) {
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.surface, contentColor = colors.onSurface, shadowElevation = 4.dp) {
         Column(
             Modifier.fillMaxWidth().statusBarsPadding()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -71,12 +68,12 @@ internal fun ReaderTopBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().background(Color.White.copy(alpha = .78f), CircleShape)
+                        Modifier.fillMaxWidth().background(colors.surfaceVariant, CircleShape)
                             .heightIn(min = 34.dp).padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = Secondary)
+                        Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
                         Text(
                             title.ifBlank { "Search this book" },
                             style = MaterialTheme.typography.bodyMedium,
@@ -93,13 +90,13 @@ internal fun ReaderTopBar(
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
-                        containerColor = Color(0xFFF8F8F8),
+                        containerColor = colors.surface,
                     ) {
                         @Composable
                         fun Action(icon: ImageVector, label: String, action: () -> Unit) {
                             DropdownMenuItem(
-                                text = { Text(label, color = Ink) },
-                                leadingIcon = { Icon(icon, null, tint = Secondary) },
+                                text = { Text(label, color = colors.onSurface) },
+                                leadingIcon = { Icon(icon, null, tint = colors.onSurfaceVariant) },
                                 onClick = { expanded = false; action() },
                             )
                         }
@@ -107,7 +104,7 @@ internal fun ReaderTopBar(
                         Action(Icons.Outlined.BookmarkAdd, "Save my place here", onBookmark)
                         Action(Icons.Outlined.Bookmarks, "Bookmarks", onBookmarks)
                         Action(Icons.Outlined.BorderColor, "Highlight selected text", onHighlight)
-                        HorizontalDivider(color = Ink.copy(alpha = .12f))
+                        HorizontalDivider(color = colors.onSurface.copy(alpha = .12f))
                         Action(Icons.Outlined.Tune, "Reader preferences", onPreferences)
                     }
                 }
@@ -118,15 +115,13 @@ internal fun ReaderTopBar(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    subtitle, modifier = Modifier.weight(1f), color = Secondary,
+                    subtitle, modifier = Modifier.weight(1f), color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                AndroidView(factory = { context ->
-                    TextClock(context).apply {
-                        textSize = 12f
-                        setTextColor(Secondary.toArgb())
-                    }
-                })
+                AndroidView(
+                    factory = { context -> TextClock(context).apply { textSize = 12f } },
+                    update = { it.setTextColor(colors.onSurfaceVariant.toArgb()) },
+                )
             }
         }
     }
@@ -146,7 +141,8 @@ internal fun ReaderBottomBar(
     onProgressChange: (Float) -> Unit,
     onProgressChangeFinished: () -> Unit,
 ) {
-    Surface(color = BarColor, contentColor = Ink, shadowElevation = 3.dp) {
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.surface, contentColor = colors.onSurface, shadowElevation = 4.dp) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -162,15 +158,15 @@ internal fun ReaderBottomBar(
                     onValueChange = onProgressChange,
                     onValueChangeFinished = onProgressChangeFinished,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Section progress" },
-                    thumb = { Box(Modifier.size(14.dp).background(Ink, CircleShape)) },
+                    thumb = { Box(Modifier.size(14.dp).background(colors.onSurface, CircleShape)) },
                     track = { slider ->
-                        Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Ink.copy(alpha = .2f))) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(slider.value).background(Ink))
+                        Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(colors.onSurface.copy(alpha = .2f))) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(slider.value).background(colors.onSurface))
                         }
                     },
                 )
                 Text(
-                    "${(progress * 100).roundToInt()}%", color = Secondary,
+                    "${(progress * 100).roundToInt()}%", color = colors.onSurfaceVariant,
                     modifier = Modifier.widthIn(min = 36.dp), textAlign = TextAlign.End,
                     style = MaterialTheme.typography.labelMedium, maxLines = 1,
                 )
@@ -186,7 +182,7 @@ internal fun ReaderBottomBar(
                         Icon(
                             icon, label,
                             Modifier.size(size.dp),
-                            tint = if (enabled) Ink else Ink.copy(alpha = .3f),
+                            tint = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = .3f),
                         )
                     }
                 }

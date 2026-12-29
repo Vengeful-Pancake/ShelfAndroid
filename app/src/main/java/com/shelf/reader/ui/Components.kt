@@ -59,12 +59,12 @@ fun ShelfGhostButton(
     icon: ImageVector? = null,
     danger: Boolean = false,
 ) {
-    val tint = if (danger) ShelfColors.Danger else ShelfColors.Text
+    val tint = if (danger) ShelfColors.Danger else MaterialTheme.colorScheme.onSurface
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, if (danger) ShelfColors.Danger else ShelfColors.Hair),
+        border = BorderStroke(1.dp, if (danger) ShelfColors.Danger else MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = tint),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     ) {

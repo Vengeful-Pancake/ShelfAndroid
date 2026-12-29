@@ -260,7 +260,14 @@ Keep a single current copy of an edition for unambiguous matching.
 
 ## Reading a book
 
-<p align="center"><img src="docs/images/06-reader.png" width="390" alt="Shelf reader with the top and bottom control bars visible"></p>
+<p align="center">
+  <img src="docs/images/06-reader.png" width="39%" alt="Dark reading page with matching toolbars">
+  <img src="docs/images/06-reader-sepia.png" width="39%" alt="Sepia reading page with the reader menu open">
+</p>
+
+The toolbars, menus and reading panels use your page background. Change it
+from the gear or **⋮ → Reader preferences**. Controls adjust their contrast
+automatically and your chosen book text colour stays separate.
 
 **Scroll up to bring both bars back.** Scrolling down hides them. You can also
 tap the middle of the page to toggle them.
