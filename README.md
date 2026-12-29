@@ -64,8 +64,8 @@ are stored atomically in the private local `translation-names.json` file, and ar
 included in manual reading-data backups. STV chapter links and its .app/.com
 mirrors share the same story key.
 
-The appearance panel is hidden while reading. Open it with the typography button
-on the reader toolbar and close it with X. It controls background, text colour, shadow, font,
+The appearance panel is hidden while reading. In a book, open it with the gear
+on the bottom bar and close it with X. For web articles, use the typography button. It controls background, text colour, shadow, font,
 text size, line spacing, alignment and original/translated display. **Nghe sách**
 opens the sentence list with play/pause/stop, sentence jump, speed and installed
 voice selection. The active sentence is highlighted and brought into view.
@@ -262,31 +262,25 @@ Keep a single current copy of an edition for unambiguous matching.
 
 <p align="center"><img src="docs/images/06-reader.png" width="390" alt="Shelf reader with the top and bottom control bars visible"></p>
 
-Tap the middle of the page to show or hide the control bars. Scrolling down also
-gets the bars out of the way.
+**Scroll up to bring both bars back.** Scrolling down hides them. You can also
+tap the middle of the page to toggle them.
 
-### Top bar
-
-| Control | What it does |
-|---|---|
-| Back arrow | Saves your place and returns to the library. |
-| Book title and section line | Shows the current book, section name, and section number. |
-| Person/speaker | Starts or stops **Read aloud**. |
-| Bookmark with **+** | Saves your exact section and position. |
-| Pencil/highlighter | Saves selected text as a highlight and optionally attaches a note. |
+The top bar shows the book title, current section, section number and time.
+Tap the title to search the book. The back arrow saves your place and returns
+to the library. The three-dot menu opens contents, bookmark and highlight
+actions, and **Reader preferences**.
 
 ### Bottom bar
 
+The slider shows progress through the current section. Drag it to move within
+the section and release to save your position.
+
 | Control | What it does |
 |---|---|
-| Left arrow | Goes to the previous reading section. |
-| Three-line contents icon | Opens the book's table of contents. |
-| Magnifying glass | Searches every readable section in the open EPUB. |
-| Bookmark icon | Lists saved bookmarks; tap one to return to it. |
-| Note/pencil icon | Lists highlights and notes and exports them as Markdown. |
-| **Tt** | **This is the font and reading-settings button.** It changes page/text colours, typeface, text size, spacing, margins, paragraph layout, scrolling, full screen, and more. |
-| Right arrow | Goes to the next reading section. |
-| Pink progress slider | Moves within the current section; release it to save the new position. |
+| Left and right arrows | Go to the previous or next section. |
+| Speech bubble | Opens **Highlights and notes** for this book. |
+| Headphones | Starts or pauses **Read aloud** and opens the sentence list. |
+| Gear | Opens the appearance and translation controls. |
 
 ### Reading gestures
 
@@ -306,7 +300,13 @@ them clearly.
 
 ## Font, colours, layout, and library appearance
 
-The `Tt` button shown above opens this panel:
+Tap the gear to adjust colours, text size, line spacing, typeface and alignment
+while reading. Scroll inside the panel to see more controls on smaller screens.
+
+<p align="center"><img src="docs/images/06-reader-appearance.png" width="390" alt="Quick appearance controls above the reader toolbar"></p>
+
+Open **⋮ → Reader preferences** for margins, gestures, continuous scrolling,
+full screen and library settings.
 
 <p align="center"><img src="docs/images/07-reading-settings.png" width="390" alt="Reading settings showing page colour, text colour, typeface, text size, line spacing, margin, and paragraph controls"></p>
 
@@ -359,9 +359,9 @@ opening a book.
   in pink. Tap an entry to jump there.
 - **Search:** enter at least two characters. Shelf searches the text of every
   reading section and shows the section title plus a matching excerpt.
-- **Bookmarks:** tap the top bookmark button to save your position. Open the
-  bottom bookmark list to revisit or remove saved positions.
-- **Highlights:** select text in the page, then tap the top highlighter button.
+- **Bookmarks:** choose **⋮ → Save my place here** to save your position. Open
+  **⋮ → Bookmarks** to revisit or remove saved positions.
+- **Highlights:** select text in the page, then choose **⋮ → Highlight selected text**.
   Shelf lets you save the quote by itself or attach an optional note.
 - **Highlights & notes:** tap an item to return to it, remove it with the close
   button, or choose **Export Markdown** to save all notes for that book as a
@@ -371,19 +371,13 @@ opening a book.
 
 <p align="center"><img src="docs/images/18-read-aloud.png" width="390" alt="Shelf read-aloud controls with voice, speed, and progress"></p>
 
-Tap the person/speaker button in the top bar to read the current section with
-Android's text-to-speech engine. Shelf uses the EPUB's declared language when
-possible and falls back to the device language if that voice is unavailable.
+Tap the headphones on the bottom bar. Shelf highlights the active sentence
+and scrolls it into view. Tap a sentence or enter its number to jump to it.
+The player includes play, pause, stop, speed and voice controls. Use the minus
+button to collapse it or **×** to stop playback and close it.
 
-While speaking, Shelf highlights the active passage and adds these controls:
-
-- **Voice Settings** selects from voices installed on the device.
-- **0.75x, 1.0x, 1.25x, 1.5x, 2.0x** changes speaking speed.
-- The speech slider jumps to another point in the spoken section.
-- The top stop button ends speech immediately.
-
-If no speech engine or suitable voice is installed, Android may ask you to add
-one in the device's text-to-speech settings.
+Install a Vietnamese or Chinese voice in Android's text-to-speech settings
+for the language you want to hear.
 
 ## Reading statistics
 

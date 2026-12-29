@@ -37,3 +37,61 @@
 #stv-content,#pane{background:var(--stv-bg)!important;color:var(--stv-fg)!important;font-family:var(--stv-font)!important;font-size:var(--stv-size)!important;line-height:var(--stv-line)!important;text-align:var(--stv-align)!important;text-shadow:var(--stv-shadow)!important}
 #stv-content p{margin:0 0 1em;line-height:inherit}#stv-content{padding:20px 16px 28px;overflow-wrap:anywhere}#stv-content h1{font-size:1.3em;line-height:1.4}
 body.stv-local{margin:0;background:var(--stv-bg,#1b1b1b);color:var(--stv-fg,#ddd)}
+
+/* EPUB controls share the full-screen WebView with the page. Keep them clear of
+   the native bars without changing the separate web article reader. */
+#pane ~ .stv-ui, #pane ~ #stv-toast { --panel-bottom: calc(var(--pad-bottom) - 8px) }
+.shelf-bars-hidden #pane ~ .stv-ui, .shelf-bars-hidden #pane ~ #stv-toast { --panel-bottom: var(--panel-safe-bottom) }
+#pane ~ :is(#stv-tools, #stv-speech) {
+  top: auto; left: 0; right: 0; bottom: var(--panel-bottom);
+  margin: 0 auto;
+  width: min(100%, 520px);
+  max-width: 100%;
+  max-height: min(54vh, 100vh - var(--pad-top) - var(--panel-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 12px;
+  background: #f3f3f3;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  color: #252629 !important;
+  font-size: 14px !important;
+}
+#pane ~ :is(#stv-tools, #stv-speech) .stv-head {
+  position: sticky; top: 0; z-index: 1;
+  background: #f3f3f3; color: #252629; padding: 4px 0; cursor: auto;
+}
+#pane ~ :is(#stv-tools, #stv-speech) .stv-head b { font-size: 15px; font-weight: 600 }
+#pane ~ :is(#stv-tools, #stv-speech) :is(button, input, select) {
+  min-height: 36px; border: 0; border-radius: 8px;
+  background: white; color: #252629; font-size: 14px;
+}
+#pane ~ :is(#stv-tools, #stv-speech) button { min-width: 36px }
+#pane ~ :is(#stv-tools, #stv-speech) button:active { background: #d0d1d4 }
+#pane ~ #stv-tools .stv-swatches { gap: 6px; margin: 6px 0 }
+#pane ~ #stv-tools .stv-swatches button {
+  min-width: 0; min-height: 0; height: auto; max-width: 36px; width: 100%; justify-self: center; aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid #0002;
+}
+#pane ~ #stv-tools #stv-bg-swatches button { font-size: 0 }
+#pane ~ #stv-tools .stv-swatches button[aria-pressed=true] { outline: 2px solid #252629; outline-offset: 1px }
+#pane ~ #stv-tools input[type=color] { width: 42px; height: 30px; min-height: 30px }
+#pane ~ #stv-tools input[type=checkbox] { width: 20px; min-height: 20px }
+#pane ~ #stv-tools :is(.stv-control, .stv-align, .stv-foot) { gap: 5px; margin: 8px 0 0 }
+#pane ~ #stv-tools .stv-control button { font-size: 18px; flex: 1 }
+#pane ~ #stv-tools .stv-control input { width: 40px }
+#pane ~ #stv-tools #stv-line-less { margin-left: auto }
+#pane ~ #stv-tools .stv-align button { display: flex; flex-direction: column; gap: 3px; justify-content: center; align-items: center }
+#pane ~ #stv-tools .stv-align i { width: 18px; height: 2px; background: currentColor }
+#pane ~ #stv-tools [data-align]:not([data-align=justify]) i:nth-child(even) { width: 12px }
+#pane ~ #stv-tools [data-align=left] i:nth-child(even) { margin-right: 6px }
+#pane ~ #stv-tools [data-align=right] i:nth-child(even) { margin-left: 6px }
+#pane ~ #stv-tools .stv-align button[aria-pressed=true] { background: #343639; color: white }
+#pane ~ #stv-tools .stv-foot { flex-wrap: wrap }
+#pane ~ #stv-tools .stv-foot button { flex: 1 0 auto; font-weight: 500 }
+#pane ~ #stv-tools .stv-control { flex-wrap: wrap }
+#pane ~ #stv-speech #stv-sentences { background: #252629; height: min(20vh, 170px) }
+#pane ~ #stv-speech #stv-speech-status { font-size: 12px; color: #55585d }
+#pane ~ #stv-speech #stv-voices { max-width: 70% }
+#pane ~ #stv-name { bottom: var(--panel-bottom) }
+#pane ~ #stv-toast { bottom: calc(var(--panel-bottom) + 8px); max-width: 90%; width: max-content }

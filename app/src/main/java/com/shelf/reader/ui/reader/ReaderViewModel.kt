@@ -312,11 +312,14 @@ class ReaderViewModel(app: Application, private val savedState: SavedStateHandle
             val body = translator.interactiveBody(chapter.html)
             val next = nextSection(epub, start)
             val label = translator.plain(epub.tocLabelFor(start).ifBlank { chapter.title })
+            // EPUBs often repeat the table-of-contents label as their opening heading.
+            val heading = body.selectFirst("h1, h2, h3, h4, h5, h6")
+            val pageLabel = if (heading?.text()?.trim().equals(label.trim(), ignoreCase = true)) "" else label
             SectionContent(
                 index = start,
                 next = next,
                 label = label,
-                html = ReaderHtml.section(start, next, label, body.html(), replacements::transform),
+                html = ReaderHtml.section(start, next, pageLabel, body.html(), replacements::transform),
                 text = body.text(),
             )
         }.onFailure { if (it is CancellationException) throw it }.getOrNull()

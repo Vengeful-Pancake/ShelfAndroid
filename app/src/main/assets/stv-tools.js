@@ -9,7 +9,16 @@
   const call=(fn,...args)=>{try{return LocalReader[fn](...args);}catch(e){toast('Không thể lưu/thực hiện. Vui lòng thử lại.');return null;}};
   const parse=x=>{try{return JSON.parse(x);}catch(e){return {};}};
   function toast(text){let el=$('stv-toast');if(!el){el=document.createElement('div');el.id='stv-toast';document.body.appendChild(el);}el.textContent=text;el.hidden=false;setTimeout(()=>el.hidden=true,2200);}
-  const show=(id,value)=>$(id).classList.toggle('stv-hide',!value);
+  const inBook=root.id==='pane';
+  const panels=['stv-tools','stv-speech','stv-name'];
+  const show=(id,value)=>{
+    if(inBook && value && panels.includes(id)){
+      for(const other of panels){
+        if(other!==id)$(other).classList.add('stv-hide');
+      }
+    }
+    $(id).classList.toggle('stv-hide',!value);
+  };
   const toggle=id=>show(id,$(id).classList.contains('stv-hide'));
   ui('stv-tools',`<div class="stv-head"><b>Giao diện đọc</b><button data-hide="stv-tools" aria-label="Đóng giao diện đọc">✖</button></div><div class="stv-colors">Màu nền: <input aria-label="Màu nền tùy chọn" id="stv-bg" type="color"></div><div id="stv-bg-swatches" class="stv-swatches"></div>
     <div class="stv-colors">Màu chữ: <input aria-label="Màu chữ tùy chọn" id="stv-fg" type="color"> Bóng: <input id="stv-shadow" type="checkbox" aria-label="Bóng chữ"></div><div id="stv-fg-swatches" class="stv-swatches"></div>
@@ -17,9 +26,33 @@
     <div class="stv-control"><select id="stv-font" aria-label="Phông chữ"><option>Helvetica</option><option>Arial</option><option>Tahoma</option><option>Times New Roman</option><option value="serif">Serif</option><option value="sans-serif">Sans</option><option value="monospace">Mono</option></select></div>
     <div class="stv-align"><button data-align="left" title="Căn trái">☰</button><button data-align="center" title="Căn giữa">≡</button><button data-align="right" title="Căn phải">☰</button><button data-align="justify" title="Căn đều">▤</button></div>
     <div class="stv-foot"><button id="stv-listen">▶ Nghe sách</button><button id="stv-names">☑ Name</button></div><div class="stv-foot"><button id="stv-language">中文 → Việt</button></div>`).classList.add('stv-hide');
+  if(inBook){
+    $('stv-line-less').setAttribute('aria-label','Giảm giãn dòng');
+    $('stv-line-more').setAttribute('aria-label','Tăng giãn dòng');
+    const language=$('stv-language');
+    const footer=language.parentElement;
+    $('stv-names').after(language);
+    footer.remove();
+    const label=document.createElement('span');
+    label.textContent='↕';
+    $('stv-line').before(label);
+    for(const button of $('stv-tools').querySelectorAll('[data-align]')){
+      button.setAttribute('aria-label',button.title);
+      button.replaceChildren();
+      for(let i=0;i<4;i++)button.appendChild(document.createElement('i'));
+    }
+  }
   window.stvToggleTools=()=>toggle('stv-tools');
   const palette=['#ffffff','#dedede','#1b1b1b','#505050','#6a3678','#704331','#401e22','#b5b5b5','#898989','#71aeb5','#68a6bd','#95bb5d','#c27baf','#4f6553','#d8ccb4','#252525'];
-  for(const [id,key] of [['stv-bg-swatches','background'],['stv-fg-swatches','foreground']]) for(const color of palette){const b=document.createElement('button');b.textContent='A';b.style.background=color;b.style.color=(key==='background'?'#ddd':color);if(key==='foreground')b.style.background='#242424';b.title=color;b.onclick=()=>{appearance[key]=color;applyAppearance(true);};$(id).appendChild(b);}
+  for(const [id,key] of [['stv-bg-swatches','background'],['stv-fg-swatches','foreground']]) for(const color of palette){const b=document.createElement('button');b.textContent='A';b.style.background=color;b.style.color=(key==='background'?'#ddd':color);if(key==='foreground')b.style.background='#242424';b.title=color;
+    if(inBook){
+      b.setAttribute('aria-label',(key==='background'?'Màu nền ':'Màu chữ ')+color);
+      if(key==='foreground'){
+        const [r,g,blue]=color.slice(1).match(/../g).map(x=>parseInt(x,16));
+        if(.299*r+.587*g+.114*blue<135)b.style.background='#fff';
+      }
+    }
+    b.onclick=()=>{appearance[key]=color;applyAppearance(true);};$(id).appendChild(b);}
   ui('stv-name',`<div class="stv-head"><button id="stv-save">Lưu lại</button><button id="stv-run">Chạy</button><b></b><button data-hide="stv-name">Ẩn</button></div><div class="stv-tabs"><button id="stv-global">Global</button><button id="stv-story">Riêng truyện</button></div><textarea id="stv-rules" aria-label="Bảng dịch Name" spellcheck="false" placeholder="$[张三]=Trương Tam"></textarea><div id="stv-name-status"></div>`).classList.add('stv-hide');
   ui('stv-word',`<div class="stv-head"><button data-close-word aria-label="Đóng không lưu">✖</button><button id="stv-expand-left">◀ Mở rộng</button><button id="stv-expand-right">Mở rộng ▶</button><button data-close-word aria-label="Đóng không lưu">✖</button></div>
     <div class="stv-word-row"><label for="stv-global-value">Dịch global</label><input id="stv-global-value" aria-label="Dịch global"><button data-save-scope="global" aria-label="Lưu dịch global">☑</button></div>
@@ -52,7 +85,19 @@
   root.addEventListener('click',event=>{const word=event.target.closest('.stv-word');if(!word)return;event.preventDefault();event.stopPropagation();selectionBlock=word.closest('.stv-block');if(!selectionBlock)return;firstWord=lastWord=word;highlightSelection();show('stv-word',true);positionWord();},true);
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeWord();});
   if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(!$('stv-word').classList.contains('stv-hide'))positionWord();});
-  function applyAppearance(save){const a=appearance;for(const [key,value] of Object.entries({'--stv-bg':a.background||'#1b1b1b','--stv-fg':a.foreground||'#ddd','--stv-font':a.font||'Helvetica','--stv-size':(a.size||19)+'px','--stv-line':a.line||1.7,'--stv-align':a.align||'left','--stv-shadow':a.shadow?'1px 1px 2px '+(a.shadowColor||'#000000'):'none'}))document.documentElement.style.setProperty(key,value);document.body.style.background=a.background||'#1b1b1b';$('stv-bg').value=a.background||'#1b1b1b';$('stv-fg').value=a.foreground||'#dddddd';$('stv-size').value=a.size||19;$('stv-line').value=Number(a.line||1.7).toFixed(1);$('stv-font').value=a.font||'Helvetica';$('stv-shadow').checked=!!a.shadow;if(save)call('saveAppearance',JSON.stringify(a));}
+  function markChoices(a){
+    if(!inBook)return;
+    for(const [id,color] of [['stv-bg-swatches',a.background],['stv-fg-swatches',a.foreground]]){
+      for(const button of $(id).children)button.setAttribute('aria-pressed',button.title===color?.toLowerCase());
+    }
+    for(const button of $('stv-tools').querySelectorAll('[data-align]')){
+      button.setAttribute('aria-pressed',button.dataset.align===(a.align||'left'));
+    }
+  }
+  function applyAppearance(save){
+    const a=appearance;
+    markChoices(a);
+    for(const [key,value] of Object.entries({'--stv-bg':a.background||'#1b1b1b','--stv-fg':a.foreground||'#ddd','--stv-font':a.font||'Helvetica','--stv-size':(a.size||19)+'px','--stv-line':a.line||1.7,'--stv-align':a.align||'left','--stv-shadow':a.shadow?'1px 1px 2px '+(a.shadowColor||'#000000'):'none'}))document.documentElement.style.setProperty(key,value);document.body.style.background=a.background||'#1b1b1b';$('stv-bg').value=a.background||'#1b1b1b';$('stv-fg').value=a.foreground||'#dddddd';$('stv-size').value=a.size||19;$('stv-line').value=Number(a.line||1.7).toFixed(1);$('stv-font').value=a.font||'Helvetica';$('stv-shadow').checked=!!a.shadow;if(save)call('saveAppearance',JSON.stringify(a));}
   $('stv-bg').onchange=e=>{appearance.background=e.target.value;applyAppearance(true);};$('stv-fg').onchange=e=>{appearance.foreground=e.target.value;applyAppearance(true);};$('stv-shadow').onchange=e=>{appearance.shadow=e.target.checked;applyAppearance(true);};$('stv-font').onchange=e=>{appearance.font=e.target.value;applyAppearance(true);};
   function size(delta){appearance.size=Math.max(12,Math.min(40,Number($('stv-size').value)+delta));applyAppearance(true);}function line(delta){appearance.line=Math.max(1,Math.min(3,Number($('stv-line').value)+delta));applyAppearance(true);}
   $('stv-smaller').onclick=()=>size(-1);$('stv-larger').onclick=()=>size(1);$('stv-size').onchange=()=>size(0);$('stv-line-less').onclick=()=>line(-.1);$('stv-line-more').onclick=()=>line(.1);$('stv-line').onchange=()=>line(0);document.querySelectorAll('[data-align]').forEach(b=>b.onclick=()=>{appearance.align=b.dataset.align;applyAppearance(true);});
@@ -94,7 +139,7 @@
   window.stvVoiceList=function(voices){const select=$('stv-voices');select.replaceChildren(new Option('Giọng mặc định',''));voices.forEach(v=>select.add(new Option(v,v)));};
   window.stvToggleSpeech=function(){show('stv-speech',true);if(!sentences.length)prepareSpeech();if(playing)stop();else speak();};
   $('stv-listen').onclick=()=>{show('stv-speech',true);if(!sentences.length)prepareSpeech();};$('stv-play').onclick=()=>playing?stop():speak();$('stv-stop').onclick=stop;$('stv-close-speech').onclick=()=>{stop();show('stv-speech',false);};$('stv-min-speech').onclick=()=>toggle('stv-speech-body');$('stv-voice-toggle').onclick=()=>toggle('stv-voice');$('stv-speed').onchange=e=>{speed=Number(e.target.value);if(playing)speak();};$('stv-voices').onchange=e=>{voice=e.target.value;if(playing)speak();};$('stv-go').onclick=()=>{current=Math.max(0,Math.min(sentences.length-1,Number($('stv-jump').value)-1));highlight();if(playing)speak();};
-  for(const id of ['stv-name','stv-word','stv-speech']){const panel=$(id),head=panel.querySelector('.stv-head');let drag=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select'))return;const r=panel.getBoundingClientRect();drag=[e.clientX-r.left,e.clientY-r.top];head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(!drag)return;panel.style.bottom='auto';panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,e.clientX-drag[0]))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-30,e.clientY-drag[1]))+'px';});head.addEventListener('pointerup',()=>drag=null);}
+  for(const id of ['stv-name','stv-word','stv-speech']){if(inBook && id==='stv-speech')continue;const panel=$(id),head=panel.querySelector('.stv-head');let drag=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select'))return;const r=panel.getBoundingClientRect();drag=[e.clientX-r.left,e.clientY-r.top];head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(!drag)return;panel.style.bottom='auto';panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,e.clientX-drag[0]))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-30,e.clientY-drag[1]))+'px';});head.addEventListener('pointerup',()=>drag=null);}
   window.stvConfigure=function(value){const initial=!cfg.title;cfg=value;appearance=value.appearance||{};if(initial)original=value.original||false;applyAppearance(false);rules();$('stv-language').textContent=original?'中文 · Bản gốc':'中文 → Việt';};
   window.stvConfigure(parse(call('config')));
 })();

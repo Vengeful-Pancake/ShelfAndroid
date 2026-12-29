@@ -3,6 +3,8 @@ package com.shelf.reader
 import android.net.Uri
 import android.content.Intent
 import android.provider.DocumentsContract
+import android.webkit.WebView
+import androidx.core.view.allViews
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -367,6 +369,37 @@ class LibraryFoldersTest {
         compose.onNode(hasSetTextAction()).performTextInput("Direct")
         compose.waitUntilExactlyOneExists(hasText("Direct book"), 10_000)
         compose.onNodeWithContentDescription("Close search").performClick()
+    }
+
+    @Test fun scrollingBackUpRestoresBothReaderBars() {
+        runBlocking {
+            repository.settings.update { it.copy(fullscreen = false) }
+            val book = repository.dao.booksForRoot(tree.toString()).first { it.title == "Fantasy book" }
+            repository.dao.saveProgress(ProgressEntity(book.id, offset = 0f, at = System.currentTimeMillis()))
+        }
+        val resume = hasText("Continue reading") and hasText("Fantasy book")
+        compose.waitUntilExactlyOneExists(resume, 10_000)
+        compose.onNode(resume).performClick()
+        val menu = hasContentDescription("Reader menu")
+        val settings = hasContentDescription("Reading settings")
+        compose.waitUntilExactlyOneExists(menu, 15_000)
+        compose.waitUntil(15_000) {
+            compose.runOnUiThread {
+                compose.activity.window.decorView.allViews.filterIsInstance<WebView>().any { it.canScrollVertically(1) }
+            }
+        }
+        compose.onNode(settings).assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeUp(startY = height * .7f, endY = height * .3f, durationMillis = 600) }
+        compose.waitUntilDoesNotExist(menu, 5_000)
+        compose.onNode(settings).assertDoesNotExist()
+        compose.onRoot().performTouchInput { swipeDown(startY = height * .3f, endY = height * .6f, durationMillis = 600) }
+        compose.waitUntilExactlyOneExists(menu, 5_000)
+        compose.onNode(settings).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Search this book").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Read aloud").assertIsDisplayed()
+        compose.onNode(menu).performClick()
+        compose.onNodeWithText("Contents").assertIsDisplayed()
+        compose.onNodeWithText("Bookmarks").assertIsDisplayed()
     }
 
     @Test fun resumeUsesMostRecentlyReadBookEvenWhenShelfIsSortedByTitle() {

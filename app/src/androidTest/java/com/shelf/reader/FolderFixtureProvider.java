@@ -123,7 +123,7 @@ public class FolderFixtureProvider extends DocumentsProvider {
         return file;
     }
     private File epub(Doc doc) {
-        File file = new File(getContext().getCacheDir(), doc.id + "-overview.epub");
+        File file = new File(getContext().getCacheDir(), doc.id + (doc.id.equals("file-a") ? "-scroll.epub" : "-overview.epub"));
         if (file.exists()) return file;
         Map<String, String> entries = new LinkedHashMap<>();
         entries.put("META-INF/container.xml", "<container xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile full-path=\"content.opf\"/></rootfiles></container>");
@@ -140,7 +140,12 @@ public class FolderFixtureProvider extends DocumentsProvider {
             entries.put("insert.xhtml", "<html><body><h1>Prologue</h1><p>A new opening.</p></body></html>");
         }
         entries.put("content.opf", "<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title>" + doc.title + "</dc:title>" + metadata + "</metadata><manifest><item id=\"chapter\" href=\"chapter.xhtml\" media-type=\"application/xhtml+xml\"/>" + extraManifest + "</manifest><spine>" + (moved ? "<itemref idref='insert'/>" : "") + "<itemref idref=\"chapter\"/>" + (featured ? "<itemref idref=\"next\"/>" : "") + "</spine></package>");
-        entries.put("chapter.xhtml", "<html><body><h1>Chapter 1</h1><p>Reading text for " + doc.title + ".</p></body></html>");
+        StringBuilder chapter = new StringBuilder("<html><body><h1>Chapter 1</h1><p>Reading text for ")
+            .append(doc.title).append(".</p>");
+        if (doc.id.equals("file-a")) {
+            for (int i = 0; i < 80; i++) chapter.append("<p>Reading paragraph ").append(i).append(".</p>");
+        }
+        entries.put("chapter.xhtml", chapter.append("</body></html>").toString());
         if (featured) {
             entries.put("chapter2.xhtml", "<html><body><h1 id='second.stop'>Chapter 2</h1><p>An afternoon in the old library.</p></body></html>");
             entries.put("nav.xhtml", "<html><body><nav><ol>" + (moved ? "<li><a href='insert.xhtml'>Prologue</a></li>" : "") + "<li><a href='chapter.xhtml'>Chapter 1</a></li><li><a href='chapter2.xhtml#second.stop'>Chapter 2</a></li></ol></nav></body></html>");

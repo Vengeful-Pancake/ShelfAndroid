@@ -146,6 +146,7 @@ img,svg{
   break-inside:avoid;
 }
 h1,h2,h3,h4{line-height:1.3;margin:1.5em 0 .7em;text-align:initial;font-weight:600;break-after:avoid}
+.shelf-chapter-body > :is(h1,h2,h3,h4):first-child{margin-top:.5em}
 h1{font-size:1.45em}h2{font-size:1.25em}h3{font-size:1.1em}h4{font-size:1em}
 blockquote{margin:1.3em 0;padding-left:1.1em;border-left:3px solid currentColor;opacity:.82}
 hr{border:0;border-top:1px solid currentColor;opacity:.22;margin:2em 0}
